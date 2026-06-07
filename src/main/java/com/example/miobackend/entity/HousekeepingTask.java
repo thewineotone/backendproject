@@ -11,12 +11,10 @@ public class HousekeepingTask {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    // Modificato: Aggiunto FetchType.LAZY per ottimizzare le performance del database
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "room_id", nullable = false)
     private Room room;
 
-    // Modificato: Aggiunto FetchType.LAZY per evitare il caricamento immediato dei dati dello staff
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "staff_user_id", nullable = false)
     private User assignedStaff;
@@ -27,7 +25,6 @@ public class HousekeepingTask {
     @Column(name = "description")
     private String description;
 
-    // Impostiamo un valore di default a false in modo che un nuovo task nasca non completato
     @Column(name = "completed", nullable = false)
     private Boolean completed = false;
 
@@ -42,7 +39,7 @@ public class HousekeepingTask {
         this.completed = completed != null ? completed : false;
     }
 
-    // Getter e Setter (Invariati)
+
     public Long getId() { return id; }
 
     public Room getRoom() { return room; }

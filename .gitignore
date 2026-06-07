@@ -24,3 +24,9 @@ Thumbs.db
 
 # CRITICO: File di configurazione locale contenente le password in chiaro
 env.properties
+
+# File di configurazione aggiuntivi e credenziali
+.env
+.env.local
+*.properties
+!src/main/resources/application.properties

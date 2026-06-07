@@ -11,7 +11,7 @@ public class Role {
     private Long id;
 
     @Column(unique = true, nullable = false)
-    private String name; // Conterrà "ROLE_ADMIN", "ROLE_RECEPTIONIST", ecc.
+    private String name; 
 
     public Role() {}
 

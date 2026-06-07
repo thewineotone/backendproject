@@ -8,13 +8,15 @@ import java.util.Map;
 @Service
 public class ExternalApiServiceImpl implements ExternalApiService {
 
-    // Modificato: Ora il client viene gestito dal container di Spring ed è immutabile
     private final RestTemplate restTemplate;
 
-    // Iniettato tramite costruttore pulito (Best Practice assoluta di Spring)
+
     public ExternalApiServiceImpl(RestTemplate restTemplate) {
         this.restTemplate = restTemplate;
     }
+
+// SECURITY NOTE: These services (Open-Meteo and ExchangeRate-API) are public and free endpoints.
+// Since they do not require any API Key or authentication, the URLs can remain exposed without security risks.
 
     @Override
     public Map<String, Object> getWeatherForecast() {

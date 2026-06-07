@@ -15,15 +15,14 @@ public class StatsServiceImpl implements StatsService {
     private EntityManager entityManager;
 
     @Override
-    @Transactional(readOnly = true) // Aggiunto: Ottimizza le performance di lettura e gestione della memoria
+    @Transactional(readOnly = true) 
     public Map<String, Object> getRoomsSummary() {
-        // CORRETTO: Sostituito 'price_per_night' con 'max_price', coerentemente con l'entità Room.java
+
         String sql = "SELECT COUNT(*), AVG(max_price) FROM rooms";
         
         try {
             Object[] result = (Object[]) entityManager.createNativeQuery(sql).getSingleResult();
             
-            // Gestione sicura dei risultati per evitare NullPointerException se la tabella è vuota
             Long totalRooms = result[0] != null ? ((Number) result[0]).longValue() : 0L;
             Double averagePrice = result[1] != null ? ((Number) result[1]).doubleValue() : 0.0;
             

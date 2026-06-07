@@ -35,11 +35,10 @@ public class User extends Person {
     @JoinColumn(name = "role_id", nullable = false)
     private Role role;
 
-    // Costruttore vuoto richiesto da JPA
+
     public User() {
     }
 
-    // Costruttore completo unificato e sicuro
     public User(String email, String password, String profileImage, String firstName, String lastName,
                 String employeeId, LocalDateTime hireDate, Role role) {
         this.setFirstName(firstName);
@@ -52,7 +51,6 @@ public class User extends Person {
         this.role = role;
     }
 
-    // Getter e Setter
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 

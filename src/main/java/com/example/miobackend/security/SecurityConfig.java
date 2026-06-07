@@ -10,7 +10,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; // Inserito l'import mancante
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -28,27 +28,46 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) 
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) 
             .authorizeHttpRequests(auth -> auth
-                // 1. Rotte pubbliche
+
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
                 
-                // 2. Profilo Utente ed API Esterne
+
                 .requestMatchers("/api/users/profile-image").authenticated()
-                .requestMatchers("/api/external/**").hasAnyAuthority("ROLE_GUEST", "ROLE_RECEPTIONIST", "ROLE_ADMIN")
                 
-                // 3. Statistiche Aziendali (Solo Staff)
-                .requestMatchers("/api/stats/**").hasAnyAuthority("ROLE_RECEPTIONIST", "ROLE_ADMIN")
+
+                .requestMatchers("/api/external/**").hasAnyAuthority(
+                    "ROLE_GUEST", "GUEST", 
+                    "ROLE_RECEPTIONIST", "RECEPTIONIST", 
+                    "ROLE_ADMIN", "ADMIN"
+                )
+          
+                .requestMatchers("/api/stats/**").hasAnyAuthority(
+                    "ROLE_RECEPTIONIST", "RECEPTIONIST", 
+                    "ROLE_ADMIN", "ADMIN"
+                )
                 
-                // 4. Regole di Accesso Camere (RBAC)
-                .requestMatchers(HttpMethod.GET, "/api/rooms/**").hasAnyAuthority("ROLE_GUEST", "ROLE_RECEPTIONIST", "ROLE_ADMIN")
-                .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasAnyAuthority("ROLE_RECEPTIONIST", "ROLE_ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasAnyAuthority("ROLE_RECEPTIONIST", "ROLE_ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasAuthority("ROLE_ADMIN")
+
+                .requestMatchers(HttpMethod.GET, "/api/rooms/**").hasAnyAuthority(
+                    "ROLE_GUEST", "GUEST", 
+                    "ROLE_RECEPTIONIST", "RECEPTIONIST", 
+                    "ROLE_ADMIN", "ADMIN"
+                )
+                .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasAnyAuthority(
+                    "ROLE_RECEPTIONIST", "RECEPTIONIST", 
+                    "ROLE_ADMIN", "ADMIN"
+                )
+                .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasAnyAuthority(
+                    "ROLE_RECEPTIONIST", "RECEPTIONIST", 
+                    "ROLE_ADMIN", "ADMIN"
+                )
+                .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasAnyAuthority(
+                    "ROLE_ADMIN", "ADMIN"
+                )
                 
                 .anyRequest().authenticated()
             );
 
-        // Iniezione dell'unico filtro JWT valido
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -59,7 +78,6 @@ public class SecurityConfig {
         return authConfig.getAuthenticationManager();
     }
 
-    // CORREZIONE: Aggiunto il Bean globale per BCryptPasswordEncoder richiesto dall'architettura IoC
     @Bean
     public BCryptPasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();

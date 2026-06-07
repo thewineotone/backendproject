@@ -18,11 +18,10 @@ public class Room {
     private BigDecimal maxPrice;
 
     @Column(name = "room_number", nullable = false)
-    private String roomNumber; // Mappatura della colonna obbligatoria
+    private String roomNumber; 
 
     private boolean available;
 
-    // Costruttori
     public Room() {}
 
     public Room(String roomType, BigDecimal maxPrice, String roomNumber, boolean available) {
@@ -32,7 +31,6 @@ public class Room {
         this.available = available;
     }
 
-    // Getter e Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 

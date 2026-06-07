@@ -14,7 +14,6 @@ public interface RoomRepository extends JpaRepository<Room, Long> {
 
     List<Room> findByAvailableTrue();
 
-    // QUERY AVANZATA: Filtro dinamico multiplo + Ordinamento (Sorting) per prezzo crescente
     @Query("SELECT r FROM Room r WHERE (:roomType IS NULL OR r.roomType = :roomType) AND (:maxPrice IS NULL OR r.maxPrice <= :maxPrice) ORDER BY r.maxPrice ASC")
     List<Room> findByRoomTypeAndMaxPrice(@Param("roomType") String roomType, @Param("maxPrice") BigDecimal maxPrice);
 }

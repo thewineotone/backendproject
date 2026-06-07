@@ -1,0 +1,459 @@
+{
+	"info": {
+		"_postman_id": "a1b2c3d4-e5f6-7a8b-9c0d-1e2f3a4b5c6d",
+		"name": "Backend Hotel API Collection",
+		"description": "Collezione ufficiale per il test di tutte le funzionalità del backend (Esame 2026). Include autenticazione, gestione camere, prenotazioni, statistiche e integrazioni esterne.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "1. Auth",
+			"item": [
+				{
+					"name": "Register User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"mario.rossi@example.com\",\n    \"password\": \"PasswordSicura2026!\",\n    \"firstName\": \"Mario\",\n    \"lastName\": \"Rossi\",\n    \"role\": \"ROLE_USER\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/auth/register",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registra un nuovo utente nel sistema specificando i dettagli anagrafici e il ruolo."
+					},
+					"response": []
+				},
+				{
+					"name": "Login User",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"mario.rossi@example.com\",\n    \"password\": \"PasswordSicura2026!\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"auth",
+								"login"
+							]
+						},
+						"description": "Effettua il login dell'utente e restituisce il Bearer Token JWT da utilizzare per le rotte protette."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "2. Rooms",
+			"item": [
+				{
+					"name": "Get All Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/rooms",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"rooms"
+							]
+						},
+						"description": "Ritorna la lista completa di tutte le camere registrate."
+					},
+					"response": []
+				},
+				{
+					"name": "Search Rooms",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/rooms/search?roomType=Deluxe&maxPrice=150.00",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"rooms",
+								"search"
+							],
+							"query": [
+								{
+									"key": "roomType",
+									"value": "Deluxe",
+									"description": "Filtro per tipo di camera"
+								},
+								{
+									"key": "maxPrice",
+									"value": "150.00",
+									"description": "Filtro per prezzo massimo"
+								}
+							]
+						},
+						"description": "Cerca le camere applicando filtri opzionali su tipologia e prezzo massimo."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Room",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"roomNumber\": \"101\",\n    \"roomType\": \"Deluxe\",\n    \"price\": 120.00,\n    \"description\": \"Camera con vista mare e letto matrimoniale\",\n    \"available\": true\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/rooms",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"rooms"
+							]
+						},
+						"description": "Crea una nuova camera nel sistema (Operazione per Amministratori)."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Room",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"roomNumber\": \"101\",\n    \"roomType\": \"Deluxe Suite\",\n    \"price\": 145.00,\n    \"description\": \"Camera aggiornata con idromassaggio\",\n    \"available\": true\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/rooms/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"rooms",
+								"1"
+							]
+						},
+						"description": "Aggiorna i dettagli di una camera esistente individuata tramite l'ID numerico passato nel path."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Room",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/rooms/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"rooms",
+								"1"
+							]
+						},
+						"description": "Elimina definitivamente una camera dal sistema tramite il suo ID."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "3. Bookings",
+			"item": [
+				{
+					"name": "Create Booking",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"checkInDate\": \"2026-07-10\",\n    \"checkOutDate\": \"2026-07-15\",\n    \"totalPrice\": 600.00,\n    \"user\": {\n        \"id\": 1\n    },\n    \"room\": {\n        \"id\": 2\n    }\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/bookings",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"bookings"
+							]
+						},
+						"description": "Effettua la prenotazione di una camera per un determinato utente."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Bookings By User ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/bookings/user/1",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"bookings",
+								"user",
+								"1"
+							]
+						},
+						"description": "Recupera lo storico di tutte le prenotazioni effettuate da uno specifico utente identificato dal suo ID."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "4. Users",
+			"item": [
+				{
+					"name": "Upload Profile Image",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{jwt_token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "file",
+									"type": "file",
+									"src": [],
+									"description": "Seleziona un file immagine dal tuo computer"
+								}
+							]
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/users/profile-image",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"users",
+								"profile-image"
+							]
+						},
+						"description": "Carica l'immagine del profilo per l'utente attualmente loggato (estratto dal JWT)."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "5. Stats",
+			"item": [
+				{
+					"name": "Get Rooms Summary",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/stats/rooms-summary",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"stats",
+								"rooms-summary"
+							]
+						},
+						"description": "Recupera le statistiche riassuntive relative alle camere dell'hotel."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "6. External API",
+			"item": [
+				{
+					"name": "Get Hotel Weather",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/external/weather",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"external",
+								"weather"
+							]
+						},
+						"description": "Consente di ottenere i dati meteo aggiornati della località in cui risiede la struttura."
+					},
+					"response": []
+				},
+				{
+					"name": "Get Currency Rates",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/external/currency",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"external",
+								"currency"
+							]
+						},
+						"description": "Recupera i tassi di cambio valuta aggiornati tramite API di terze parti."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "jwt_token",
+			"value": "INSERISCI_QUI_IL_JWT_RICEVUTO_DAL_LOGIN",
+			"type": "string"
+		}
+	]
+}

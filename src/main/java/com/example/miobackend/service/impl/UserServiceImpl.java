@@ -16,7 +16,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.time.LocalDateTime; // IMPORT FONDAMENTALE AGGIUNTO
+import java.time.LocalDateTime; 
 import java.util.List;
 import java.util.Optional;
 
@@ -75,7 +75,7 @@ public class UserServiceImpl implements UserService {
         user.setEmployeeId("EMP-" + System.currentTimeMillis());
         user.setRole(role);
 
-        // Allineato a LocalDateTime richiesto da User.java
+
         user.setHireDate(LocalDateTime.now());
 
         return userRepository.save(user);

@@ -6,6 +6,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.List;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
@@ -21,7 +23,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Autowired
     private JwtUtils jwtUtils;
 
-    // Modificato: Rimosso l'EntityManager ed inserito il servizio standard di Spring Security
     @Autowired
     private UserDetailsService userDetailsService;
 
@@ -32,17 +33,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String jwt = parseJwt(request);
             if (jwt != null && jwtUtils.validateJwtToken(jwt)) {
                 String email = jwtUtils.getUserNameFromJwtToken(jwt);
+                
+                String role = jwtUtils.getRoleFromJwtToken(jwt);
 
-                // Carichiamo l'utente e i suoi ruoli/autorizzazioni tramite il servizio dedicato
                 UserDetails userDetails = userDetailsService.loadUserByUsername(email);
                 
-                // Creiamo l'oggetto di autenticazione usando le Authorities caricate da Spring Security
+                List<SimpleGrantedAuthority> authorities = List.of(new SimpleGrantedAuthority(role));
+                
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                        userDetails, null, userDetails.getAuthorities());
+                        userDetails, null, authorities);
                 
                 authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                // Iniettiamo l'utente autenticato nel contesto di sicurezza di Spring
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
         } catch (Exception e) {

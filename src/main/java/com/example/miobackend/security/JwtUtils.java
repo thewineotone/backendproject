@@ -12,7 +12,7 @@ import java.util.Date;
 @Component
 public class JwtUtils {
 
-    @Value("${JWT_secret:chiaveSegretaSuperSicuraLungaAlMeno256BitPerMioBackend2026!}")
+    @Value("${JWT_secret}")
     private String jwtSecret;
 
     private final int jwtExpirationMs = 86400000; // 24 ore
@@ -21,11 +21,11 @@ public class JwtUtils {
         return Keys.hmacShaKeyFor(jwtSecret.getBytes(StandardCharsets.UTF_8));
     }
 
-    // Modificato: Ora accetta anche la stringa del ruolo (es. "ROLE_ADMIN")
+
     public String generateJwtToken(String email, String role) {
         return Jwts.builder()
                 .setSubject(email)
-                .claim("role", role) // Inserito il ruolo come claim personalizzato (Evita query ripetitive al DB)
+                .claim("role", role) 
                 .setIssuedAt(new Date())
                 .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
@@ -41,7 +41,6 @@ public class JwtUtils {
                 .getSubject();
     }
 
-    // Aggiunto: Metodo di utility rapido se si vuole estrarre il ruolo dal token senza toccare il database
     public String getRoleFromJwtToken(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(getSigningKey())
@@ -57,7 +56,7 @@ public class JwtUtils {
                     .setSigningKey(getSigningKey())
                     .build()
                     .parseClaimsJws(authToken); 
-            return true;
+                return true;
         } catch (JwtException | IllegalArgumentException e) {
             System.out.println("Errore di validazione del token: " + e.getMessage());
         }

@@ -19,7 +19,7 @@ public class AuthController {
     private final JwtUtils jwtUtils;
     private final BCryptPasswordEncoder passwordEncoder;
 
-    // Modificato: Constructor Injection pulita che elimina la creazione manuale di componenti
+  
     @Autowired
     public AuthController(UserService userService, JwtUtils jwtUtils, BCryptPasswordEncoder passwordEncoder) {
         this.userService = userService;
@@ -53,10 +53,10 @@ public class AuthController {
                 User user = userOpt.get();
                 if (passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
                     
-                    // 1. Determiniamo prima il ruolo associato all'utente
+                    
                     String role = user.getRole() != null ? user.getRole().getName() : "ROLE_GUEST";
                     
-                    // 2. CORRETTO: Passiamo sia e-mail che ruolo alla nuova firma del metodo di generazione del token
+                    
                     String jwt = jwtUtils.generateJwtToken(user.getEmail(), role);
                     
                     return ResponseEntity.ok(Map.of("message", "Login OK", "token", jwt, "role", role));

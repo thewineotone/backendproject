@@ -6,7 +6,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "guests")
-@PrimaryKeyJoinColumn(name = "person_id") // Lega la chiave primaria di 'guests' a quella di 'persons'
+@PrimaryKeyJoinColumn(name = "person_id") 
 public class Guest extends Person {
 
     @NotBlank
@@ -20,26 +20,24 @@ public class Guest extends Person {
     @Column(name = "notes_on_preferences")
     private String notesOnPreferences;
 
-    // Costruttore vuoto richiesto da JPA
     public Guest() {}
 
-    // Costruttore completo unificato e corretto per ereditarietà
     public Guest(String firstName, String lastName, LocalDateTime dateOfBirth, String address,
                  String phone, String passportNumber, Integer loyaltyPoints, String notesOnPreferences) {
-        // Assegnazione dei campi ereditati da Person tramite i relativi setter pubblici
+
         this.setFirstName(firstName);
         this.setLastName(lastName);
         this.setDateOfBirth(dateOfBirth);
         this.setAddress(address);
         this.setPhone(phone);
-        
-        // Assegnazione dei campi nativi di Guest
+
+
         this.passportNumber = passportNumber;
         this.loyaltyPoints = loyaltyPoints;
         this.notesOnPreferences = notesOnPreferences;
     }
 
-    // Getter e Setter
+
     public String getPassportNumber() {
         return passportNumber;
     }

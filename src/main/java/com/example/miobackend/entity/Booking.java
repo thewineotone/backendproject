@@ -20,7 +20,6 @@ public class Booking {
     @JoinColumn(name = "guest_id", nullable = false)
     private Guest guest;
 
-    // Relazione aggiunta: l'utente (staff) che gestisce la registrazione della prenotazione
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -31,7 +30,6 @@ public class Booking {
     @Column(name = "check_out", nullable = false)
     private LocalDateTime checkOut;
 
-    // Campo fondamentale per le query di aggregazione (SUM, AVG) richieste dall'handover
     @Column(name = "total_price", nullable = false)
     private BigDecimal totalPrice;
 
@@ -46,7 +44,6 @@ public class Booking {
         this.totalPrice = totalPrice;
     }
 
-    // Getter e Setter
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
