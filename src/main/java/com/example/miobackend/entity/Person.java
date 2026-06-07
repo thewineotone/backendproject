@@ -14,12 +14,12 @@ public abstract class Person {
     protected Long id;
 
     @NotBlank
-    @Column(name = "first_name")
-    protected String firstName = "Laura";
+    @Column(name = "first_name", nullable = false)
+    protected String firstName;
 
     @NotBlank
-    @Column(name = "last_name")
-    protected String lastName = "Bianchi";
+    @Column(name = "last_name", nullable = false)
+    protected String lastName;
 
     @Column(name = "date_of_birth")
     protected LocalDateTime dateOfBirth;
@@ -39,25 +39,19 @@ public abstract class Person {
     }
 
     public String getFirstName() {
-        if (this.firstName == null || this.firstName.isBlank()) {
-            return "Laura";
-        }
         return firstName;
     }
 
     public void setFirstName(String firstName) {
-        this.firstName = firstName == null || firstName.isBlank() ? "Laura" : firstName;
+        this.firstName = firstName;
     }
 
     public String getLastName() {
-        if (this.lastName == null || this.lastName.isBlank()) {
-            return "Bianchi";
-        }
         return lastName;
     }
 
     public void setLastName(String lastName) {
-        this.lastName = lastName == null || lastName.isBlank() ? "Bianchi" : lastName;
+        this.lastName = lastName;
     }
 
     public LocalDateTime getDateOfBirth() {

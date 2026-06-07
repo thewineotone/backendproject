@@ -1,4 +1,26 @@
-/target/
+# Maven build artifacts
+target/
+.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
 .idea/
 *.iml
+*.iws
+*.ipr
+
+# VS Code
+.vscode/
+
+# Eclipse / STS
+.metadata/
+.classpath
+.project
+.settings/
+*.launch
+
+# Operating System files
 .DS_Store
+Thumbs.db
+
+# CRITICO: File di configurazione locale contenente le password in chiaro
+env.properties

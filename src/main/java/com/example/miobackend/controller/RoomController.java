@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/rooms")
@@ -33,13 +34,31 @@ public class RoomController {
         return ResponseEntity.ok(savedRoom);
     }
 
-    // STEP 3 IMPLEMENTATO: Endpoint per la ricerca avanzata con filtri e ordinamento
     @GetMapping("/search")
     public ResponseEntity<List<Room>> searchRooms(
             @RequestParam(required = false) String roomType,
             @RequestParam(required = false) BigDecimal maxPrice) {
-        
         List<Room> filteredRooms = roomService.searchRooms(roomType, maxPrice);
         return ResponseEntity.ok(filteredRooms);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<?> updateRoom(@PathVariable Long id, @RequestBody Room roomDetails) {
+        try {
+            Room updatedRoom = roomService.update(id, roomDetails);
+            return ResponseEntity.ok(updatedRoom);
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(Map.of("message", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<?> deleteRoom(@PathVariable Long id) {
+        try {
+            roomService.delete(id);
+            return ResponseEntity.ok(Map.of("message", "Camera eliminata con successo!"));
+        } catch (Exception e) {
+            return ResponseEntity.status(404).body(Map.of("message", e.getMessage()));
+        }
     }
 }

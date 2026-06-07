@@ -13,15 +13,31 @@ import java.util.List;
 @Repository 
 public interface BookingRepository extends JpaRepository<Booking, Long> {
 
-    // 1. Il tuo metodo originale per il periodo
-    @Query("SELECT b FROM Booking b WHERE b.checkIn >= :start AND b.checkOut <= :end")
-    List<Booking> findBookingsInPeriod(@Param("start") LocalDateTime start, @Param("end") LocalDateTime end);
+    // ==========================================
+    // CRITICO: METODO AGGIUNTO PER SBLOCCARE IL SERVICE
+    // ==========================================
+    /**
+     * Query derivata automatica per estrarre la cronologia completa delle prenotazioni di un utente.
+     * Spring Data JPA la traduce autonomamente in: SELECT * FROM booking WHERE user_id = ?
+     */
+    List<Booking> findByUserId(Long userId);
 
-    // 2. Il tuo metodo originale di conteggio (Aggregazione COUNT)
-    @Query("SELECT COUNT(b) FROM Booking b WHERE b.room.id = :roomId")
-    long countBookingsByRoomId(@Param("roomId") Long roomId);
+    // ==========================================
+    // QUERY DERIVATE (Correzioni Good Practices del Collega)
+    // ==========================================
+    
+    // 1. Sostituita la vecchia @Query manuale con una query derivata nativa per intervallo di date
+    List<Booking> findByCheckInGreaterThanEqualAndCheckOutLessThanEqual(LocalDateTime start, LocalDateTime end);
 
-    // 3. AGGIUNTA HANDOVER: Filtri avanzati con condizioni multiple (Stanza + Date)
+    // 2. Risposta alla critica del collega: rimosso il decoratore @Query superfluo. 
+    // Grazie alle convenzioni di naming, JPA genera da solo il COUNT basandosi sulla relazione "room.id"
+    long countByRoomId(Long roomId);
+
+    // ==========================================
+    // AGGIUNTE REQUISITI HANDOVER (Query Complesse e Aggregazioni)
+    // ==========================================
+
+    // 3. Filtri avanzati con condizioni multiple (Stanza + Date)
     @Query("SELECT b FROM Booking b WHERE b.room.roomType = :roomType " +
            "AND b.checkIn >= :startDate AND b.checkOut <= :endDate")
     List<Booking> findBookingsByFilter(
@@ -30,18 +46,18 @@ public interface BookingRepository extends JpaRepository<Booking, Long> {
             @Param("endDate") LocalDateTime endDate
     );
 
-    // 4. AGGIUNTA HANDOVER: Condizione multipla + Ordinamento decrescente (Sorting)
+    // 4. Condizione multipla + Ordinamento decrescente (Sorting)
     @Query("SELECT b FROM Booking b WHERE b.guest.id = :guestId AND b.totalPrice > :minPrice ORDER BY b.totalPrice DESC")
     List<Booking> findExpensiveBookingsByGuest(
             @Param("guestId") Long guestId,
             @Param("minPrice") BigDecimal minPrice
     );
 
-    // 5. AGGIUNTA HANDOVER: Aggregazione monetaria (SUM) per calcolare i ricavi di una stanza
+    // 5. Aggregazione monetaria (SUM) per calcolare i ricavi complessivi di una stanza
     @Query("SELECT SUM(b.totalPrice) FROM Booking b WHERE b.room.id = :roomId")
     BigDecimal calculateTotalRevenueByRoom(@Param("roomId") Long roomId);
 
-    // 6. AGGIUNTA HANDOVER: Aggregazione complessa (AVG) per calcolare la spesa media gestita da un utente/staff
+    // 6. Aggregazione statistica (AVG) per calcolare la spesa media delle prenotazioni gestite da un utente/staff
     @Query("SELECT AVG(b.totalPrice) FROM Booking b WHERE b.user.id = :userId")
     BigDecimal calculateAverageBookingPriceByUser(@Param("userId") Long userId);
 }

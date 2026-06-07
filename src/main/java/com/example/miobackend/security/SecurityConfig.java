@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder; // Inserito l'import mancante
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
@@ -27,35 +28,27 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable()) 
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) 
             .authorizeHttpRequests(auth -> auth
-                // 1. Rotte pubbliche (Autenticazione e Monitoraggio)
+                // 1. Rotte pubbliche
                 .requestMatchers("/api/auth/**").permitAll()
                 .requestMatchers("/actuator/**").permitAll()
                 
-                // 2. Rotta Caricamento Immagine Profilo (Qualsiasi utente autenticato: GUEST, RECEPTIONIST, ADMIN)
+                // 2. Profilo Utente ed API Esterne
                 .requestMatchers("/api/users/profile-image").authenticated()
-                
-                // 3. Rotte per API di Terze Parti (Meteo e Valuta accessibili a tutti i ruoli autenticati)
                 .requestMatchers("/api/external/**").hasAnyAuthority("ROLE_GUEST", "ROLE_RECEPTIONIST", "ROLE_ADMIN")
                 
-                // 4. Rotta Statistiche Avanzate (Escluso il GUEST, accessibile solo a RECEPTIONIST e ADMIN)
+                // 3. Statistiche Aziendali (Solo Staff)
                 .requestMatchers("/api/stats/**").hasAnyAuthority("ROLE_RECEPTIONIST", "ROLE_ADMIN")
                 
-                // 5. Regole di Accesso Camere (I 3 Ruoli Distinti pienamente integrati)
-                // Lettura (GET): Accessibile a tutti i loggati (incluso il nuovo ROLE_GUEST)
+                // 4. Regole di Accesso Camere (RBAC)
                 .requestMatchers(HttpMethod.GET, "/api/rooms/**").hasAnyAuthority("ROLE_GUEST", "ROLE_RECEPTIONIST", "ROLE_ADMIN")
-                
-                // Scrittura/Modifica (POST, PUT): Solo il personale operativo dell'hotel
                 .requestMatchers(HttpMethod.POST, "/api/rooms/**").hasAnyAuthority("ROLE_RECEPTIONIST", "ROLE_ADMIN")
                 .requestMatchers(HttpMethod.PUT, "/api/rooms/**").hasAnyAuthority("ROLE_RECEPTIONIST", "ROLE_ADMIN")
-                
-                // Cancellazione (DELETE): Solo l'amministratore supremo del sistema
                 .requestMatchers(HttpMethod.DELETE, "/api/rooms/**").hasAuthority("ROLE_ADMIN")
                 
-                // Chiusura totale di sicurezza per qualsiasi altra rotta
                 .anyRequest().authenticated()
             );
 
-        // Iniezione del filtro JWT prima del controllo standard di Spring
+        // Iniezione dell'unico filtro JWT valido
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
@@ -64,5 +57,11 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
+    }
+
+    // CORREZIONE: Aggiunto il Bean globale per BCryptPasswordEncoder richiesto dall'architettura IoC
+    @Bean
+    public BCryptPasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
 }
